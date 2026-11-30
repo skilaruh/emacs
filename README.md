@@ -1,3 +1,5 @@
+Personal Emacs Config
+
 # Installation
 
 ```bash
