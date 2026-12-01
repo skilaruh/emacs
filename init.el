@@ -29,6 +29,7 @@
   (set-face-background 'cursor "#F7CD7A"))
 
 ;; General Settings
+(setq inhibit-startup-screen t)
 (fido-vertical-mode)
 (electric-pair-mode 1)
 (setq auto-save-default nil)
