@@ -1,5 +1,9 @@
 ;; -*- lexical-binding: t -*-
 
+;; Set Custom's autogen settings to different location
+(setq custom-file (locate-user-emacs-file "custom.el"))
+(load custom-file 'noerror)
+
 ;; Packages
 (require 'package)
 (add-to-list 'package-archives
@@ -12,7 +16,7 @@
   :custom
   ;; Global Settings (defaults)
   (doom-themes-enable-bold t) ; if nil, bold is universally disabled
-  (doom-themes-enabled-italic t) ; if nil, italics is universally disabled
+  (doom-themes-enable-italic t) ; if nil, italics is universally disabled
   :config
   (load-theme 'doom-1337 t)
   (doom-themes-visual-bell-config)
@@ -30,21 +34,26 @@
 (fido-vertical-mode)
 (electric-pair-mode 1)
 (setq auto-save-default nil)
-(setq backup-directory-alist '(("." . "~/.emacs.d/backups")))
+(setq backup-directory-alist
+      `(("." . ,(locate-user-emacs-file "backups"))))
+
 (setq display-line-numbers-type 'relative)
 (global-display-line-numbers-mode 1)
+
 (setq-default tab-always-indent nil)
 (setq-default indent-tabs-mode nil)
 (setq-default tab-width 4)
-(custom-set-variables
- ;; custom-set-variables was added by Custom.
- ;; If you edit it by hand, you could mess it up, so be careful.
- ;; Your init file should contain only one such instance.
- ;; If there is more than one, they won't work right.
- '(package-selected-packages '(doom-themes)))
-(custom-set-faces
- ;; custom-set-faces was added by Custom.
- ;; If you edit it by hand, you could mess it up, so be careful.
- ;; Your init file should contain only one such instance.
- ;; If there is more than one, they won't work right.
- )
+(setq-default c-basic-offset 4)
+(setq c-ts-indent-offset 4)
+
+
+;; Treesitter
+(setopt treesit-enabled-modes t
+        treesit-auto-install-grammar 'ask)
+(setq treesit-font-lock-level 4)
+
+;; Eglot
+(use-package eglot
+  :hook ((c-mode c-ts-mode python-base-mode) . eglot-ensure)
+  :config (add-to-list 'eglot-server-programs
+               '(python-base-mode . ("ruff" "server"))))
