@@ -9,7 +9,6 @@
 (add-to-list 'package-archives
 	     '("melpa" . "https://melpa.org/packages/") t)
 
-
 ;; Theme
 (use-package doom-themes
   :ensure t
@@ -29,7 +28,6 @@
                         :foreground 'unspecified))
   (set-face-background 'cursor "#F7CD7A"))
 
-
 ;; General Settings
 (fido-vertical-mode)
 (electric-pair-mode 1)
@@ -46,7 +44,6 @@
 (setq-default c-basic-offset 4)
 (setq c-ts-indent-offset 4)
 
-
 ;; Treesitter
 (setopt treesit-enabled-modes t
         treesit-auto-install-grammar 'ask)
@@ -55,5 +52,7 @@
 ;; Eglot
 (use-package eglot
   :hook ((c-mode c-ts-mode python-base-mode) . eglot-ensure)
+  :custom
+  (eglot-ignored-server-capabilities '(:documentOnTypeFormattingProvider))
   :config (add-to-list 'eglot-server-programs
                '(python-base-mode . ("ruff" "server"))))
