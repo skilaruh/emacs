@@ -3,3 +3,5 @@ auto-save-list/*
 backups/*
 eln-cache/*
 elpa/*
+tree-sitter/*
+tutorial/*
