@@ -59,3 +59,9 @@
   :config
   (add-to-list 'eglot-server-programs
                '((python-mode python-ts-mode) . ("rass" "tyruff"))))
+
+;; Magit
+(use-package magit
+  :ensure t
+  :init (setq magit-define-global-key-bindings 'recommended)
+  )
