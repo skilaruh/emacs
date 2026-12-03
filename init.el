@@ -52,8 +52,10 @@
 
 ;; Eglot
 (use-package eglot
-  :hook ((c-mode c-ts-mode python-base-mode) . eglot-ensure)
+  :hook
+  ((c-mode c-ts-mode python-base-mode) . eglot-ensure)
   :custom
   (eglot-ignored-server-capabilities '(:documentOnTypeFormattingProvider))
-  :config (add-to-list 'eglot-server-programs
-               '(python-base-mode . ("ruff" "server"))))
+  :config
+  (add-to-list 'eglot-server-programs
+               '((python-mode python-ts-mode) . ("rass" "tyruff"))))
