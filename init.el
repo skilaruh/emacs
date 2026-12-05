@@ -46,9 +46,12 @@
 (setq c-ts-indent-offset 4)
 
 ;; Treesitter
-(setopt treesit-enabled-modes t
-        treesit-auto-install-grammar 'ask)
-(setq treesit-font-lock-level 4)
+(use-package treesit
+  :config
+  (setopt treesit-enabled-modes t
+          treesit-auto-install-grammar 'ask)
+  (setq treesit-font-lock-level 4))
+
 
 ;; Eglot
 (use-package eglot
