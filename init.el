@@ -1,5 +1,8 @@
 ;; -*- lexical-binding: t -*-
 
+(require 'use-package)
+(setq use-package-compute-statistics t)
+
 ;; Set Custom's autogen settings to different location
 (setq custom-file (locate-user-emacs-file "custom.el"))
 (load custom-file 'noerror)
@@ -66,5 +69,6 @@
 ;; Magit
 (use-package magit
   :ensure t
+  :defer t
   :init (setq magit-define-global-key-bindings 'recommended)
   )
