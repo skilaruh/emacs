@@ -30,7 +30,7 @@
 
 ;; General Settings
 (setq inhibit-startup-screen t)
-(fido-vertical-mode)
+(fido-vertical-mode 1)
 (electric-pair-mode 1)
 (setq auto-save-default nil)
 (setq backup-directory-alist
@@ -39,10 +39,10 @@
 (setq display-line-numbers-type 'relative)
 (global-display-line-numbers-mode 1)
 
-(setq-default tab-always-indent nil)
-(setq-default indent-tabs-mode nil)
-(setq-default tab-width 4)
-(setq-default c-basic-offset 4)
+(setq-default tab-always-indent nil
+              indent-tabs-mode nil
+              tab-width 4
+              c-basic-offset 4)
 (setq c-ts-indent-offset 4)
 
 ;; Treesitter
