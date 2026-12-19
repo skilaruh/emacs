@@ -5,3 +5,4 @@ eln-cache/*
 elpa/*
 tree-sitter/*
 tutorial/*
+transient/*
