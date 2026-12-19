@@ -8,6 +8,9 @@
           (lambda ()
             (setq gc-cons-threshold (* 8 1024 1024))))
 
+(add-to-list 'initial-frame-alist '(visibility . nil))
+(add-hook 'window-setup-hook #'make-frame-visible)
+
 ;; Frame appearance, applied before the first frame is drawn
 (setq frame-inhibit-implied-resize t)
 
