@@ -69,7 +69,7 @@
   :hook
   ((c-mode c-ts-mode python-base-mode) . eglot-ensure)
   :custom
-  (eglot-ignorednn-server-capabilities '(:documentOnTypeFormattingProvider))
+  (eglot-ignored-server-capabilities '(:documentOnTypeFormattingProvider))
   :config
   (add-to-list 'eglot-server-programs
                '((python-mode python-ts-mode) . ("rass" "tyruff"))))
@@ -98,6 +98,4 @@
   (corfu-auto t)
   (corfu-auto-delay 0.2)
   (corfu-auto-trigger ".")
-  (corfu-quit-no-match 'separator)
-  :init
-  (global-corfu-mode))
+  (corfu-quit-no-match 'separator))
