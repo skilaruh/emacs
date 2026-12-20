@@ -105,3 +105,21 @@
   (corfu-quit-no-match 'separator)
   :config
   (keymap-unset corfu-map "RET"))
+
+;; Org Mode
+(use-package org
+  :ensure nil
+  :defer t
+  :custom
+  (org-src-preserve-indentation t)
+  (org-src-window-setup 'current-window)
+  (org-babel-C-compiler "clang")
+  (org-babel-C++-compiler "clang++")
+  (org-babel-python-command "uv run python")
+  :config
+  (org-babel-do-load-languages
+   'org-babel-load-languages
+   '((emacs-lisp . t)
+     (C . t)
+     (python . t)
+     (shell . t))))
