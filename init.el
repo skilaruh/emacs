@@ -39,22 +39,26 @@
   :init (doom-modeline-mode 1))
 
 ;; General Settings
-(setq inhibit-startup-screen t)
-(fido-vertical-mode 1)
-(electric-pair-mode 1)
-(setq auto-save-default nil)
-(setq backup-directory-alist
-      `(("." . ,(locate-user-emacs-file "backups"))))
+(use-package emacs
+  :custom
+  (inhibit-startup-screen t)
+  (auto-save-default nil)
+  (require-final-newline t)
+  (backup-directory-alist
+   `(("." . ,(locate-user-emacs-file "backups"))))
+  (display-line-numbers-type 'relative)
+  (c-ts-indent-offset 4)
+  :init
+  (setq-default tab-always-indent nil
+                indent-tabs-mode nil
+                tab-width 4
+                c-basic-offset 4)
+  :config
+  (fido-vertical-mode 1)
+  (electric-pair-mode 1)
+  (global-display-line-numbers-mode 1)
+  (which-key-mode 1))
 
-(setq display-line-numbers-type 'relative)
-(global-display-line-numbers-mode 1)
-
-(setq-default tab-always-indent nil
-              indent-tabs-mode nil
-              tab-width 4
-              c-basic-offset 4)
-(setq c-ts-indent-offset 4)
-(which-key-mode 1)
 
 ;; Treesitter
 (use-package treesit
@@ -67,7 +71,7 @@
 ;; LSP Configuration
 (use-package eglot
   :hook
-  ((c-mode c-ts-mode python-base-mode) . eglot-ensure)
+  ((c-mode c-ts-mode c++-mode c++-ts-mode python-base-mode) . eglot-ensure)
   :custom
   (eglot-ignored-server-capabilities '(:documentOnTypeFormattingProvider))
   :config
@@ -98,4 +102,6 @@
   (corfu-auto t)
   (corfu-auto-delay 0.2)
   (corfu-auto-trigger ".")
-  (corfu-quit-no-match 'separator))
+  (corfu-quit-no-match 'separator)
+  :config
+  (keymap-unset corfu-map "RET"))
