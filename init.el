@@ -69,3 +69,12 @@
   :defer t
   :init (setq magit-define-global-key-bindings 'recommended)
   )
+
+;; Inline Diffs
+(use-package diff-hl
+  :ensure t
+  :config
+  (global-diff-hl-mode)
+  (add-hook 'magit-post-refresh-hook 'diff-hl-magit-post-refresh)
+  (diff-hl-flydiff-mode t)
+  )
