@@ -32,13 +32,11 @@
 (use-package nerd-icons
   :ensure t
   :custom
-  (nerd-icons-font-family "SauceCodePro Nerd Font")
-  )
+  (nerd-icons-font-family "SauceCodePro Nerd Font"))
 
 (use-package doom-modeline
   :ensure t
-  :init (doom-modeline-mode 1)
-  )
+  :init (doom-modeline-mode 1))
 
 ;; General Settings
 (setq inhibit-startup-screen t)
@@ -56,6 +54,7 @@
               tab-width 4
               c-basic-offset 4)
 (setq c-ts-indent-offset 4)
+(which-key-mode 1)
 
 ;; Treesitter
 (use-package treesit
@@ -65,23 +64,22 @@
   (setq treesit-font-lock-level 4))
 
 
-;; Eglot
+;; LSP Configuration
 (use-package eglot
   :hook
   ((c-mode c-ts-mode python-base-mode) . eglot-ensure)
   :custom
-  (eglot-ignored-server-capabilities '(:documentOnTypeFormattingProvider))
+  (eglot-ignorednn-server-capabilities '(:documentOnTypeFormattingProvider))
   :config
   (add-to-list 'eglot-server-programs
                '((python-mode python-ts-mode) . ("rass" "tyruff"))))
 
-;; Magit
+;; Git Interface
 (use-package magit
   :ensure t
   :defer t
   :init
-  (setq magit-define-global-key-bindings 'recommended)
-  )
+  (setq magit-define-global-key-bindings 'recommended))
 
 ;; Inline Diffs
 (use-package diff-hl
@@ -89,5 +87,17 @@
   :config
   (global-diff-hl-mode)
   (diff-hl-flydiff-mode t)
-  (add-hook 'magit-post-refresh-hook 'diff-hl-magit-post-refresh)
-  )
+  (add-hook 'magit-post-refresh-hook 'diff-hl-magit-post-refresh))
+
+;; Code Completion
+(use-package corfu
+  :ensure t
+  :hook
+  (prog-mode . corfu-mode)
+  :custom
+  (corfu-auto t)
+  (corfu-auto-delay 0.2)
+  (corfu-auto-trigger ".")
+  (corfu-quit-no-match 'separator)
+  :init
+  (global-corfu-mode))
