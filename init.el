@@ -28,6 +28,18 @@
                         :foreground 'unspecified))
   (set-face-background 'cursor "#F7CD7A"))
 
+;; Modeline Setup
+(use-package nerd-icons
+  :ensure t
+  :custom
+  (nerd-icons-font-family "SauceCodePro Nerd Font")
+  )
+
+(use-package doom-modeline
+  :ensure t
+  :init (doom-modeline-mode 1)
+  )
+
 ;; General Settings
 (setq inhibit-startup-screen t)
 (fido-vertical-mode 1)
@@ -67,7 +79,8 @@
 (use-package magit
   :ensure t
   :defer t
-  :init (setq magit-define-global-key-bindings 'recommended)
+  :init
+  (setq magit-define-global-key-bindings 'recommended)
   )
 
 ;; Inline Diffs
@@ -75,6 +88,6 @@
   :ensure t
   :config
   (global-diff-hl-mode)
-  (add-hook 'magit-post-refresh-hook 'diff-hl-magit-post-refresh)
   (diff-hl-flydiff-mode t)
+  (add-hook 'magit-post-refresh-hook 'diff-hl-magit-post-refresh)
   )
