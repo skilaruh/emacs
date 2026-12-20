@@ -1,5 +1,9 @@
 ;; -*- lexical-binding: t -*-
 
+;;==========
+;; INIT/MISC
+;;==========
+
 ;; Set Custom's autogen settings to different location
 (setq custom-file (locate-user-emacs-file "custom.el"))
 (load custom-file 'noerror)
@@ -38,7 +42,11 @@
   :ensure t
   :init (doom-modeline-mode 1))
 
-;; General Settings
+;; =======================
+;; GENERAL EDITOR SETTINGS
+;; =======================
+
+;; Emacs Settings
 (use-package emacs
   :custom
   (inhibit-startup-screen t)
@@ -59,14 +67,12 @@
   (global-display-line-numbers-mode 1)
   (which-key-mode 1))
 
-
 ;; Treesitter
 (use-package treesit
   :config
   (setopt treesit-enabled-modes t
           treesit-auto-install-grammar 'ask)
   (setq treesit-font-lock-level 4))
-
 
 ;; LSP Configuration
 (use-package eglot
@@ -123,3 +129,7 @@
      (C . t)
      (python . t)
      (shell . t))))
+
+;; ==========================
+;; LANGUAGE SPECIFIC SETTINGS
+;; ==========================
