@@ -76,7 +76,7 @@
   (eglot-ignored-server-capabilities '(:documentOnTypeFormattingProvider))
   :config
   (add-to-list 'eglot-server-programs
-               '((python-mode python-ts-mode) . ("rass" "tyruff"))))
+               '((python-mode python-ts-mode) . ("rass" "python"))))
 
 ;; Git Interface
 (use-package magit
