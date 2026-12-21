@@ -40,7 +40,9 @@
 
 (use-package doom-modeline
   :ensure t
-  :init (doom-modeline-mode 1))
+  :init (doom-modeline-mode 1)
+  :config
+  (setq doom-modeline-env-python-command (lambda () '("uv" "run" "python" "--version"))))
 
 ;; =======================
 ;; GENERAL EDITOR SETTINGS
@@ -82,7 +84,7 @@
   (eglot-ignored-server-capabilities '(:documentOnTypeFormattingProvider))
   :config
   (add-to-list 'eglot-server-programs
-               '((python-mode python-ts-mode) . ("rass" "python"))))
+               '((python-mode python-ts-mode) . ("uv" "run" "rass" "python"))))
 
 ;; Git Interface
 (use-package magit
