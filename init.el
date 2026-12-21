@@ -54,6 +54,7 @@
   (inhibit-startup-screen t)
   (auto-save-default nil)
   (require-final-newline t)
+  (use-short-answers t)
   (backup-directory-alist
    `(("." . ,(locate-user-emacs-file "backups"))))
   (display-line-numbers-type 'relative)
@@ -118,6 +119,7 @@
 (use-package org
   :ensure nil
   :defer t
+  :hook (org-babel-after-execute . org-link-preview-refresh)
   :custom
   (org-src-preserve-indentation t)
   (org-src-window-setup 'current-window)
@@ -132,6 +134,3 @@
      (python . t)
      (shell . t))))
 
-;; ==========================
-;; LANGUAGE SPECIFIC SETTINGS
-;; ==========================
