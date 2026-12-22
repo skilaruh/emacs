@@ -81,6 +81,10 @@
 (use-package eglot
   :hook
   ((c-mode c-ts-mode c++-mode c++-ts-mode python-base-mode) . eglot-ensure)
+  :bind (:map eglot-mode-map
+              ("C-c d" . eldoc)
+              ("C-c a" . eglot-code-actions)
+              ("C-c r" . eglot-rename))
   :custom
   (eglot-ignored-server-capabilities '(:documentOnTypeFormattingProvider))
   :config
