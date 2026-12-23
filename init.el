@@ -125,7 +125,7 @@
   :defer t
   :hook (org-babel-after-execute . org-link-preview-refresh)
   :custom
-  (org-src-preserve-indentation t)
+  (org-src-preserve-indentation nil)
   (org-src-window-setup 'current-window)
   (org-babel-C-compiler "clang")
   (org-babel-C++-compiler "clang++")
@@ -136,5 +136,8 @@
    '((emacs-lisp . t)
      (C . t)
      (python . t)
-     (shell . t))))
+     (shell . t)))
+  (add-to-list 'org-structure-template-alist
+               '("sc" . "src C :results output :flags -std=c23 -Wall -Werror -Wextra -pedantic-errors")
+               '("p" . "src python: results output")))
 
