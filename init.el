@@ -62,12 +62,12 @@
   :init
   (setq-default tab-always-indent nil
                 indent-tabs-mode nil
-                tab-width 4
                 c-basic-offset 4)
   :config
   (fido-vertical-mode 1)
   (electric-pair-mode 1)
   (global-display-line-numbers-mode 1)
+  (global-tab-line-mode t)
   (which-key-mode 1))
 
 ;; Treesitter
@@ -83,8 +83,7 @@
   ((c-mode c-ts-mode c++-mode c++-ts-mode python-base-mode) . eglot-ensure)
   :bind (:map eglot-mode-map
               ("C-c d" . eldoc)
-              ("C-c a" . eglot-code-actions)
-              ("C-c r" . eglot-rename))
+              ("C-c a" . eglot-code-actions))
   :custom
   (eglot-ignored-server-capabilities '(:documentOnTypeFormattingProvider))
   :config
@@ -138,6 +137,32 @@
      (python . t)
      (shell . t)))
   (add-to-list 'org-structure-template-alist
-               '("sc" . "src C :results output :flags -std=c23 -Wall -Werror -Wextra -pedantic-errors")
-               '("p" . "src python: results output")))
+               '("sc" . "src C :results output :flags -std=c23 -Wall -Werror -Wextra -pedantic-errors"))
+  (add-to-list 'org-structure-template-alist
+               '("p" . "src python :results output")))
 
+
+;; Code Runner (using compile mode)
+(use-package compile
+  :bind ("C-c r" . run-code)
+  :custom
+  (compilation-scroll-output t)
+  :init
+  (defun run-code ()
+    "Run the current file interactively."
+    (interactive)
+    (unless buffer-file-name (user-error "No file to run"))
+    (let* ((default-directory (file-name-directory buffer-file-name))
+           (file (shell-quote-argument buffer-file-name))
+           (exe (shell-quote-argument (file-name-sans-extension buffer-file-name)))
+           (c-flags "-std=c23 -Wall -Werror -Wextra -pedantic-errors")
+           (c++-flags "-std=c++23 -Wall -Werror -Wextra -pedantic-errors")
+           (cmd (pcase major-mode
+                  ((or 'c-mode 'c-ts-mode)
+                   (format "clang %s %s -o %s && %s" c-flags file exe exe))
+                  ((or 'c++-mode 'c++-ts-mode)
+                   (format "clang++ %s %s -o %s && %s" c++-flags file exe exe))
+                  ((or 'python-mode 'python-ts-mode)
+                   (format "uv run %s" file))
+                  (_ (user-error "Unsupported language")))))
+      (pop-to-buffer (compilation-start cmd t)))))
