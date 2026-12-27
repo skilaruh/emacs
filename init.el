@@ -85,6 +85,7 @@
               ("C-c d" . eldoc)
               ("C-c a" . eglot-code-actions))
   :custom
+  (eglot-sync-connect nil)
   (eglot-ignored-server-capabilities '(:documentOnTypeFormattingProvider))
   :config
   (add-to-list 'eglot-server-programs
