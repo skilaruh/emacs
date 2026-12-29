@@ -1,12 +1,11 @@
 ;; -*- lexical-binding: t -*-
 
-;; Minimize garbage collection during startup (covers package loading too)
-(setq gc-cons-threshold most-positive-fixnum)
+;; Increase to 100mb
+(setq gc-cons-threshold 100000000)
 
-;; Lower threshold back to 8 MiB (default is 800kB)
-(add-hook 'emacs-startup-hook
-          (lambda ()
-            (setq gc-cons-threshold (* 8 1024 1024))))
+(setq read-process-output-max (* 1024 1024)) ;; 1mb
+
+(setenv "LSP_USE_PLISTS" "true") ;; for lsp-mode
 
 (add-to-list 'initial-frame-alist '(visibility . nil))
 (add-hook 'window-setup-hook #'make-frame-visible)
