@@ -42,7 +42,7 @@
   :ensure t
   :init (doom-modeline-mode 1)
   :config
-  (setq doom-modeline-env-python-command (lambda () '("uv" "run" "python" "--version"))))
+  (setq doom-modeline-env-python-command (lambda () '("uv" "run" "--no-sync" "python" "--version"))))
 
 ;; =======================
 ;; GENERAL EDITOR SETTINGS
@@ -70,6 +70,7 @@
   (global-tab-line-mode t)
   (which-key-mode 1))
 
+
 ;; Treesitter
 (use-package treesit
   :config
@@ -77,19 +78,39 @@
           treesit-auto-install-grammar 'ask)
   (setq treesit-font-lock-level 4))
 
+
 ;; LSP Configuration
-(use-package eglot
+(use-package flycheck
+  :ensure t
+  :defer t)
+
+(use-package lsp-mode
+  :ensure t
+  :init
+  (setq lsp-keymap-prefix "C-c l")
   :hook
-  ((c-mode c-ts-mode c++-mode c++-ts-mode python-base-mode) . eglot-ensure)
-  :bind (:map eglot-mode-map
-              ("C-c d" . eldoc)
-              ("C-c a" . eglot-code-actions))
+  ((c-mode c-ts-mode c++-mode c++-ts-mode python-base-mode) . lsp-deferred)
+  (lsp-mode . lsp-enable-which-key-integration)
   :custom
-  (eglot-sync-connect nil)
-  (eglot-ignored-server-capabilities '(:documentOnTypeFormattingProvider))
-  :config
-  (add-to-list 'eglot-server-programs
-               '((python-mode python-ts-mode) . ("uv" "run" "rass" "python"))))
+  (lsp-python-ty-clients-server-command '("uv" "run" "--no-sync" "ty" "server"))
+  (lsp-ruff-server-command '("uv" "run" "--no-sync" "ruff" "server"))
+  (lsp-ruff-multi-root nil)
+  (lsp-completion-provider :none)
+  (lsp-enable-snippet nil)
+  (lsp-diagnostics-provider :flycheck)
+  (lsp-enable-indentation nil)
+  (lsp-enable-on-type-formatting nil)
+  (lsp-headerline-breadcrumb-enable nil)
+  :commands lsp lsp-deferred)
+
+(use-package lsp-ui
+  :ensure t
+  :custom
+  (lsp-ui-doc-show-with-cursor nil)
+  (lsp-ui-doc-show-with-mouse nil)
+  (lsp-ui-sideline-enable nil)
+  :commands lsp-ui-mode)
+
 
 ;; Git Interface
 (use-package magit
@@ -98,6 +119,7 @@
   :init
   (setq magit-define-global-key-bindings 'recommended))
 
+
 ;; Inline Diffs
 (use-package diff-hl
   :ensure t
@@ -105,6 +127,7 @@
   (global-diff-hl-mode)
   (diff-hl-flydiff-mode t)
   (add-hook 'magit-post-refresh-hook 'diff-hl-magit-post-refresh))
+
 
 ;; Code Completion
 (use-package corfu
@@ -118,6 +141,7 @@
   (corfu-quit-no-match 'separator)
   :config
   (keymap-unset corfu-map "RET"))
+
 
 ;; Org Mode
 (use-package org
@@ -141,6 +165,7 @@
                '("sc" . "src C :results output :flags -std=c23 -Wall -Werror -Wextra -pedantic-errors"))
   (add-to-list 'org-structure-template-alist
                '("p" . "src python :results output")))
+
 
 
 ;; Code Runner (using compile mode)
