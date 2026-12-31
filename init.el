@@ -1,14 +1,14 @@
 ;; -*- lexical-binding: t -*-
 
-;;==========
-;; INIT/MISC
-;;==========
+;; ==========
+;; APPEARANCE
+;; ==========
 
 ;; Set Custom's autogen settings to different location
 (setq custom-file (locate-user-emacs-file "custom.el"))
 (load custom-file 'noerror)
 
-;; Packages
+;; Package Sources
 (require 'package)
 (add-to-list 'package-archives
 	     '("melpa" . "https://melpa.org/packages/") t)
@@ -24,12 +24,6 @@
   (load-theme 'doom-1337 t)
   (doom-themes-visual-bell-config)
   (doom-themes-org-config)
-  ;; Readable selected candidate in fido/icomplete mode
-  (with-eval-after-load 'icomplete
-    (set-face-attribute 'icomplete-selected-match nil
-                        :inherit 'region
-                        :background 'unspecified
-                        :foreground 'unspecified))
   (set-face-background 'cursor "#F7CD7A"))
 
 ;; Modeline Setup
@@ -40,9 +34,17 @@
 
 (use-package doom-modeline
   :ensure t
-  :init (doom-modeline-mode 1)
   :config
-  (setq doom-modeline-env-python-command (lambda () '("uv" "run" "--no-sync" "python" "--version"))))
+  (setq doom-modeline-env-version t)
+  :init (doom-modeline-mode 1)
+  :config (setq doom-modeline-env-python-command
+                (lambda () '("uv" "run" "--no-sync" "python" "--version"))))
+
+;; Dashboard
+(use-package dashboard
+  :ensure t
+  :config
+  (dashboard-setup-startup-hook))
 
 ;; =======================
 ;; GENERAL EDITOR SETTINGS
@@ -59,16 +61,62 @@
    `(("." . ,(locate-user-emacs-file "backups"))))
   (display-line-numbers-type 'relative)
   (c-ts-indent-offset 4)
+  (text-mode-ispell-word-completion nil) ;; Emacs 30 and newer: Disable Ispell completion function.
+  ;; Hide commands in M-x which do not apply to the current mode.  Corfu
+  ;; commands are hidden, since they are not used via M-x. This setting is
+  ;; useful beyond Corfu.
+  (read-extended-command-predicate #'command-completion-default-include-p)
   :init
   (setq-default tab-always-indent nil
                 indent-tabs-mode nil
                 c-basic-offset 4)
   :config
-  (fido-vertical-mode 1)
-  (electric-pair-mode 1)
-  (global-display-line-numbers-mode 1)
-  (global-tab-line-mode t)
-  (which-key-mode 1))
+  (electric-pair-mode)
+  (global-display-line-numbers-mode)
+  (which-key-mode))
+
+
+;; ========
+;; PACKAGES
+;; ========
+
+;; Orderless
+(use-package orderless
+  :ensure t
+  :custom
+  (completion-styles '(orderless basic))
+  (orderless-matching-styles '(orderless-literal orderless-regexp orderless-prefixes))
+  (completion-category-overrides '((file (styles partial-completion))))
+  (completion-category-defaults nil) ;; Disable defaults, use our settings
+  (completion-pcm-leading-wildcard t)) ;; Emacs 31: partial-completion behaves like substring
+
+
+;; Vertico
+(use-package vertico
+  :ensure t
+  :custom
+  (vertico-resize nil)
+  (vertico-cycle t)
+  :init
+  (vertico-mode)
+  :bind (:map vertico-map
+              ("RET" . vertico-directory-enter)
+              ("DEL" . vertico-directory-delete-char)
+              ("M-DEL" . vertico-directory-delete-word)))
+
+
+;; Corfu
+(use-package corfu
+  :ensure t
+  :init
+  (global-corfu-mode)
+  :custom
+  (corfu-auto t)
+  (corfu-auto-delay 0.2)
+  (corfu-auto-trigger ".")
+  (corfu-quit-no-match 'separator)
+  :config
+  (keymap-unset corfu-map "RET"))
 
 
 ;; Treesitter
@@ -79,11 +127,13 @@
   (setq treesit-font-lock-level 4))
 
 
-;; LSP Configuration
+;; Flycheck
 (use-package flycheck
   :ensure t
   :defer t)
 
+
+;; LSP
 (use-package lsp-mode
   :ensure t
   :init
@@ -103,14 +153,6 @@
   (lsp-headerline-breadcrumb-enable nil)
   :commands lsp lsp-deferred)
 
-(use-package lsp-ui
-  :ensure t
-  :custom
-  (lsp-ui-doc-show-with-cursor nil)
-  (lsp-ui-doc-show-with-mouse nil)
-  (lsp-ui-sideline-enable nil)
-  :commands lsp-ui-mode)
-
 
 ;; Git Interface
 (use-package magit
@@ -127,20 +169,6 @@
   (global-diff-hl-mode)
   (diff-hl-flydiff-mode t)
   (add-hook 'magit-post-refresh-hook 'diff-hl-magit-post-refresh))
-
-
-;; Code Completion
-(use-package corfu
-  :ensure t
-  :hook
-  (prog-mode . corfu-mode)
-  :custom
-  (corfu-auto t)
-  (corfu-auto-delay 0.2)
-  (corfu-auto-trigger ".")
-  (corfu-quit-no-match 'separator)
-  :config
-  (keymap-unset corfu-map "RET"))
 
 
 ;; Org Mode
@@ -168,6 +196,10 @@
 
 
 
+;; =======
+;; SCRIPTS
+;; =======
+
 ;; Code Runner (using compile mode)
 (use-package compile
   :bind ("C-c r" . run-code)
@@ -191,4 +223,4 @@
                   ((or 'python-mode 'python-ts-mode)
                    (format "uv run %s" file))
                   (_ (user-error "Unsupported language")))))
-      (pop-to-buffer (compilation-start cmd t)))))
+      (pop-to-buffer (compile cmd t)))))
