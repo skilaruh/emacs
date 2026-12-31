@@ -1,7 +1,6 @@
 ;; -*- lexical-binding: t -*-
 
-;; Increase to 100mb
-(setq gc-cons-threshold 100000000)
+(setq gc-cons-threshold 100000000) ;; Increase to 100mb
 
 (setq read-process-output-max (* 1024 1024)) ;; 1mb
 
