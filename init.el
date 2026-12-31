@@ -75,7 +75,6 @@
   (global-display-line-numbers-mode)
   (which-key-mode))
 
-
 ;; ========
 ;; PACKAGES
 ;; ========
@@ -193,8 +192,6 @@
                '("sc" . "src C :results output :flags -std=c23 -Wall -Werror -Wextra -pedantic-errors"))
   (add-to-list 'org-structure-template-alist
                '("p" . "src python :results output")))
-
-
 
 ;; =======
 ;; SCRIPTS
