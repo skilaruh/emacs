@@ -34,11 +34,7 @@
 
 (use-package doom-modeline
   :ensure t
-  :config
-  (setq doom-modeline-env-version t)
-  :init (doom-modeline-mode 1)
-  :config (setq doom-modeline-env-python-command
-                (lambda () '("uv" "run" "--no-sync" "python" "--version"))))
+  :init (doom-modeline-mode 1))
 
 ;; Dashboard
 (use-package dashboard
@@ -65,7 +61,7 @@
   ;; Hide commands in M-x which do not apply to the current mode.  Corfu
   ;; commands are hidden, since they are not used via M-x. This setting is
   ;; useful beyond Corfu.
-  (read-extended-command-predicate #'command-completion-default-include-p)
+  (read-extended-command-predicate 'command-completion-default-include-p)
   :init
   (setq-default tab-always-indent nil
                 indent-tabs-mode nil
@@ -129,36 +125,9 @@
 ;; Flycheck
 (use-package flycheck
   :ensure t
-  :defer t)
-
-
-;; LSP
-(use-package lsp-mode
-  :ensure t
-  :init
-  (setq lsp-keymap-prefix "C-c l")
-  :hook
-  ((c-mode c-ts-mode c++-mode c++-ts-mode python-base-mode) . lsp-deferred)
-  (lsp-mode . lsp-enable-which-key-integration)
-  :custom
-  (lsp-python-ty-clients-server-command '("uv" "run" "--no-sync" "ty" "server"))
-  (lsp-ruff-server-command '("uv" "run" "--no-sync" "ruff" "server"))
-  (lsp-ruff-multi-root nil)
-  (lsp-completion-provider :none)
-  (lsp-enable-snippet nil)
-  (lsp-diagnostics-provider :flycheck)
-  (lsp-enable-indentation nil)
-  (lsp-enable-on-type-formatting nil)
-  (lsp-headerline-breadcrumb-enable nil)
-  :commands lsp lsp-deferred)
-
-
-;; Git Interface
-(use-package magit
-  :ensure t
-  :defer t
-  :init
-  (setq magit-define-global-key-bindings 'recommended))
+  :init (global-flycheck-mode)
+  :config
+  (global-flycheck-eglot-mode 1))
 
 
 ;; Inline Diffs
@@ -170,13 +139,20 @@
   (add-hook 'magit-post-refresh-hook 'diff-hl-magit-post-refresh))
 
 
+;; Git Interface
+(use-package magit
+  :ensure t
+  :defer t
+  :init
+  (setq magit-define-global-key-bindings 'recommended))
+
+
 ;; Org Mode
 (use-package org
   :ensure nil
   :defer t
   :hook (org-babel-after-execute . org-link-preview-refresh)
   :custom
-  (org-src-preserve-indentation nil)
   (org-src-window-setup 'current-window)
   (org-babel-C-compiler "clang")
   (org-babel-C++-compiler "clang++")
@@ -193,31 +169,55 @@
   (add-to-list 'org-structure-template-alist
                '("p" . "src python :results output")))
 
+
+;; LSP
+(use-package eglot
+  :hook
+  ((c-mode c-ts-mode c++-mode c++-ts-mode python-base-mode) . eglot-ensure)
+  :bind (:map eglot-mode-map
+              ("C-c d" . eldoc)
+              ("C-c a" . eglot-code-actions))
+  :custom
+  (eglot-ignored-server-capabilities '(:documentOnTypeFormattingProvider))
+  :config
+  (add-to-list 'eglot-server-programs
+               '((python-mode python-ts-mode) . ("rass" "python"))))
+
+
+;; Envrc
+(use-package envrc
+  :ensure t
+  :hook (after-init . envrc-global-mode))
+
 ;; =======
 ;; SCRIPTS
 ;; =======
 
-;; Code Runner (using compile mode)
+;; Code Runner
 (use-package compile
-  :bind ("C-c r" . run-code)
+  :bind ("C-c r" . my/run-code)
   :custom
   (compilation-scroll-output t)
   :init
-  (defun run-code ()
+  (defun my/run-code ()
     "Run the current file interactively."
     (interactive)
-    (unless buffer-file-name (user-error "No file to run"))
+    (unless buffer-file-name
+      (user-error "No file to run"))
     (let* ((default-directory (file-name-directory buffer-file-name))
            (file (shell-quote-argument buffer-file-name))
-           (exe (shell-quote-argument (file-name-sans-extension buffer-file-name)))
-           (c-flags "-std=c23 -Wall -Werror -Wextra -pedantic-errors")
-           (c++-flags "-std=c++23 -Wall -Werror -Wextra -pedantic-errors")
-           (cmd (pcase major-mode
-                  ((or 'c-mode 'c-ts-mode)
-                   (format "clang %s %s -o %s && %s" c-flags file exe exe))
-                  ((or 'c++-mode 'c++-ts-mode)
-                   (format "clang++ %s %s -o %s && %s" c++-flags file exe exe))
-                  ((or 'python-mode 'python-ts-mode)
-                   (format "uv run %s" file))
-                  (_ (user-error "Unsupported language")))))
+           (exe (shell-quote-argument
+                 (file-name-sans-extension buffer-file-name)))
+           (flags "-Wall -Werror -Wextra -pedantic-errors")
+           (cmd
+            (cond
+             ((derived-mode-p 'c++-mode)
+              (format "clang++ -std=c++23 %s %s -o %s && %s"
+                      flags file exe exe))
+             ((derived-mode-p 'c-mode)
+              (format "clang -std=c23 %s %s -o %s && %s"
+                      flags file exe exe))
+             ((derived-mode-p 'python-mode)
+              (format "uv run %s" file))
+             (t (user-error "Unsupported major mode: %s" major-mode)))))
       (pop-to-buffer (compile cmd t)))))
