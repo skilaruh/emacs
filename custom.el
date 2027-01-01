@@ -5,7 +5,7 @@
  ;; Your init file should contain only one such instance.
  ;; If there is more than one, they won't work right.
  '(package-selected-packages
-   '(corfu dashboard diff-hl doom-modeline doom-themes flycheck lsp-mode
+   '(corfu dashboard diff-hl doom-modeline doom-themes envrc flycheck
            magit nerd-icons orderless vertico)))
 (custom-set-faces
  ;; custom-set-faces was added by Custom.
